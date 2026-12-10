@@ -20,6 +20,11 @@
         "Client": {
           "$path": "src/client"
         }
+      },
+      "StarterCharacterScripts": {
+        "Health": {
+          "$path": "src/character/Health.server.luau"
+        }
       }
     },
 
@@ -47,6 +52,33 @@
             20,
             512
           ]
+        }
+      },
+      "DamageTestPart": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "CanCollide": false,
+          "Color": [
+            0.8,
+            0.15,
+            0.15
+          ],
+          "Transparency": 0.3,
+          "Position": [
+            0,
+            1.5,
+            -20
+          ],
+          "Size": [
+            8,
+            3,
+            8
+          ]
+        },
+        "$attributes": {
+          "ContactDamage": 15,
+          "ContactDamageCooldown": 1
         }
       }
     },

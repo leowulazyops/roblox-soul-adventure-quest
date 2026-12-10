@@ -1,0 +1,2 @@
+-- Intentionally empty. A script named "Health" in StarterCharacterScripts replaces
+-- Roblox's default one, which slowly regenerates HP. Soulslike: no passive regen.
