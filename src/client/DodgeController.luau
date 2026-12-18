@@ -9,8 +9,9 @@
 --   Duration  -> moving: fast at first, easing down; direction is locked. Once the
 --                roll slows to walking speed, the player can walk again right away.
 --                A backstep is a short hop and hands back control when it lands.
---   Recovery  -> can't dodge or jump yet, but can already walk
+--   Recovery  -> can't dodge, attack or jump yet, but can already walk
 -- I-frames are handled by the server on their own timer.
+-- A roll can start during an attack's recovery (ActionLock cancels the attack).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,7 +21,8 @@ local TweenService = game:GetService("TweenService")
 local CombatConfig = require(ReplicatedStorage.Shared.CombatConfig)
 local CombatState = require(ReplicatedStorage.Shared.CombatState)
 local DodgeMotion = require(ReplicatedStorage.Shared.DodgeMotion)
-local RollVisuals = require(script.Parent.RollVisuals)
+local ActionLock = require(script.Parent.ActionLock)
+local ProceduralPoses = require(script.Parent.ProceduralPoses)
 
 local Config = CombatConfig.Dodge
 local player = Players.LocalPlayer
@@ -28,7 +30,6 @@ local player = Players.LocalPlayer
 local DodgeController = {}
 
 local dodgeRemote: RemoteEvent
-local isBusy = false
 
 local rollAnimation: Animation? = nil
 if Config.AnimationId ~= "" then
@@ -66,7 +67,7 @@ local function dodge()
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if isBusy or not character or not humanoid or not root then
+	if not ActionLock.isFree() or not character or not humanoid or not root then
 		return
 	end
 	if humanoid.Health <= 0 or humanoid.FloorMaterial == Enum.Material.Air or not hasStamina() then
@@ -82,7 +83,12 @@ local function dodge()
 		then moveDirection.Unit
 		else (-root.CFrame.LookVector * Vector3.new(1, 0, 1)).Unit
 
-	isBusy = true
+	local total = DodgeMotion.totalTime(spec)
+	local finish: () -> () -- defined below; also used if something cancels the dodge
+	-- Starting the dodge cancels an attack's recovery, if one is playing.
+	ActionLock.begin("Dodge", total, function()
+		finish()
+	end)
 	dodgeRemote:FireServer(kind)
 
 	-- Face the roll direction; a backstep keeps facing forward.
@@ -110,7 +116,7 @@ local function dodge()
 			animator:LoadAnimation(rollAnimation):Play(0.05)
 		end
 	else
-		RollVisuals.play(character, kind)
+		ProceduralPoses.play(character, kind)
 	end
 	if kind == "Roll" then
 		cameraKick(spec)
@@ -130,18 +136,22 @@ local function dodge()
 	end
 
 	local startedAt = os.clock()
-	local total = DodgeMotion.totalTime(spec)
 	local connection: RBXScriptConnection
+
+	function finish()
+		connection:Disconnect()
+		releaseMovement()
+		if humanoid.Parent then
+			humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, true)
+		end
+	end
+
 	connection = RunService.PreSimulation:Connect(function()
 		local t = os.clock() - startedAt
 		if t >= total or not humanoid.Parent then
-			-- End of recovery: dodging and jumping are allowed again.
-			connection:Disconnect()
-			releaseMovement()
-			if humanoid.Parent then
-				humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, true)
-			end
-			isBusy = false
+			-- End of recovery: dodging, attacking and jumping are allowed again.
+			finish()
+			ActionLock.finish("Dodge")
 			return
 		end
 		if movementReleased then

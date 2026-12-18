@@ -32,28 +32,6 @@
       "$properties": {
         "FilteringEnabled": true
       },
-      "Baseplate": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Color": [
-            0.38823,
-            0.37254,
-            0.38823
-          ],
-          "Locked": true,
-          "Position": [
-            0,
-            -10,
-            0
-          ],
-          "Size": [
-            512,
-            20,
-            512
-          ]
-        }
-      },
       "DamageTestPart": {
         "$className": "Part",
         "$properties": {
@@ -80,19 +58,57 @@
           "ContactDamage": 15,
           "ContactDamageCooldown": 1
         }
+      },
+      "TrainingDummySpawn": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "CanCollide": false,
+          "CanQuery": false,
+          "CanTouch": false,
+          "Transparency": 1,
+          "Position": [
+            12,
+            0.5,
+            -12
+          ],
+          "Size": [
+            2,
+            1,
+            2
+          ]
+        },
+        "$attributes": {
+          "TrainingDummySpawn": true
+        }
       }
     },
-    "Lighting": {
+      "Lighting": {
       "$properties": {
-        "Ambient": [
-          0,
-          0,
-          0
-        ],
+        "Technology": "Future",
+        "ClockTime": 17.4,
         "Brightness": 2,
+        "Ambient": [0.5, 0.42, 0.55],
+        "OutdoorAmbient": [0.6, 0.5, 0.65],
+        "ColorShift_Top": [1, 0.78, 0.88],
         "GlobalShadows": true,
-        "Outlines": false,
-        "Technology": "Voxel"
+        "Outlines": false
+      },
+      "Atmosphere": {
+        "$className": "Atmosphere",
+        "$properties": { "Density": 0.35, "Haze": 2, "Glare": 0.4, "Color": [0.88, 0.72, 0.9], "Decay": [0.55, 0.45, 0.78] }
+      },
+      "ColorCorrection": {
+        "$className": "ColorCorrectionEffect",
+        "$properties": { "Saturation": 0.2, "Contrast": 0.05, "TintColor": [1, 0.94, 1] }
+      },
+      "Bloom": {
+        "$className": "BloomEffect",
+        "$properties": { "Intensity": 0.6, "Size": 30, "Threshold": 1.2 }
+      },
+      "SunRays": {
+        "$className": "SunRaysEffect",
+        "$properties": { "Intensity": 0.08, "Spread": 0.6 }
       }
     },
     "SoundService": {
